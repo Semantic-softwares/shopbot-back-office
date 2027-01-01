@@ -1,6 +1,27 @@
 {
   "releases": [
     {
+      "id": "2027.01.01.1",
+      "date": "2027-01-01",
+      "title": {
+        "en": "Google review requests at check-out",
+        "fr": "Demandes d'avis Google au départ",
+        "it": "Richieste di recensione Google al check-out",
+        "rw": "Gusaba ibitekerezo bya Google umushyitsi agiye"
+      },
+      "items": [
+        {
+          "type": "new",
+          "text": {
+            "en": "Hotels can ask guests for a Google review when they check out, by email and WhatsApp. Add your review link under Settings > Notifications > Guest reviews.",
+            "fr": "Les hôtels peuvent demander un avis Google aux clients à leur départ, par e-mail et WhatsApp. Ajoutez votre lien d'avis dans Paramètres > Notifications > Avis des clients.",
+            "it": "Gli hotel possono chiedere agli ospiti una recensione Google al check-out, per e-mail e WhatsApp. Aggiungi il tuo link in Impostazioni > Notifiche > Recensioni degli ospiti.",
+            "rw": "Amahoteli ashobora gusaba abashyitsi igitekerezo kuri Google igihe bagiye, kuri imeyili no kuri WhatsApp. Ongeraho umuhuza wawe muri Igenamiterere > Imenyesha > Ibitekerezo by'abashyitsi."
+          }
+        }
+      ]
+    },
+    {
       "id": "2026.11.18.2",
       "date": "2026-11-18",
       "title": {

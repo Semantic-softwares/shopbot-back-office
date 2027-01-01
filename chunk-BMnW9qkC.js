@@ -1,0 +1,1 @@
+import{c as z}from"./chunk-RykAvsdd.js";var p;z(()=>{p=[{path:``,loadComponent:()=>import(`./chunk-Ce2FZiuA.js`).then(o=>o.Checkout)}]})();export{p as CHECKOUT_ROUTES};
