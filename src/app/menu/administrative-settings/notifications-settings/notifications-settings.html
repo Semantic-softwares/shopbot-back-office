@@ -83,15 +83,49 @@
                   </div>
                   <mat-slide-toggle formControlName="cancellationNotice" color="primary"></mat-slide-toggle>
                 </div>
-
-                <div class="flex items-center justify-between">
-                  <div>
-                    <label class="text-sm font-medium text-gray-700"><ng-container i18n>Feedback Request</ng-container></label>
-                    <p class="text-xs text-gray-500"><ng-container i18n>Request feedback after checkout</ng-container></p>
-                  </div>
-                  <mat-slide-toggle formControlName="guestFeedbackRequest" color="primary"></mat-slide-toggle>
-                </div>
               </div>
+            </mat-card-content>
+          </mat-card>
+
+          <!-- Guest reviews: asked once, when the guest checks out -->
+          <mat-card appearance="outlined">
+            <mat-card-header>
+              <mat-icon mat-card-avatar class="text-yellow-600 !flex !items-center !justify-center">star</mat-icon>
+              <mat-card-title><ng-container i18n>Guest reviews</ng-container></mat-card-title>
+            </mat-card-header>
+            <mat-card-content class="pt-4 space-y-6">
+              <div class="flex items-center justify-between gap-4">
+                <div>
+                  <p class="m-0 text-sm font-medium text-gray-700"><ng-container i18n>Ask for a Google review</ng-container></p>
+                  <p class="text-xs text-gray-500"><ng-container i18n>Send each guest one message when they check out</ng-container></p>
+                </div>
+                <mat-slide-toggle formControlName="guestFeedbackRequest" color="primary" data-testid="reviews-toggle" aria-label="Ask for a Google review" i18n-aria-label></mat-slide-toggle>
+              </div>
+
+              @if (notificationSettingsForm.value.guestFeedbackRequest) {
+                <div formGroupName="guestReviews" class="space-y-4">
+                  <mat-form-field appearance="outline" class="w-full" subscriptSizing="dynamic">
+                    <mat-label><ng-container i18n>Google review link</ng-container></mat-label>
+                    <input matInput type="url" formControlName="googleReviewLink" placeholder="https://g.page/r/.../review" data-testid="review-link">
+                    <mat-hint><ng-container i18n>In your Google Business Profile, choose Ask for reviews and copy the link.</ng-container></mat-hint>
+                    @if (notificationSettingsForm.get('guestReviews.googleReviewLink')?.hasError('googleReviewLink')) {
+                      <mat-error><ng-container i18n>This is not a Google review link.</ng-container></mat-error>
+                    }
+                  </mat-form-field>
+                  @if (notificationSettingsForm.hasError('reviewLinkMissing')) {
+                    <p class="text-xs text-red-700" role="status"><ng-container i18n>Add your link to start sending review requests.</ng-container></p>
+                  }
+                  <div class="flex items-center justify-between gap-4">
+                    <p class="m-0 text-sm font-medium text-gray-700"><ng-container i18n>Send by email</ng-container></p>
+                    <mat-slide-toggle formControlName="email" color="primary" aria-label="Send by email" i18n-aria-label></mat-slide-toggle>
+                  </div>
+                  <div class="flex items-center justify-between gap-4">
+                    <p class="m-0 text-sm font-medium text-gray-700"><ng-container i18n>Send by WhatsApp</ng-container></p>
+                    <mat-slide-toggle formControlName="whatsapp" color="primary" aria-label="Send by WhatsApp" i18n-aria-label></mat-slide-toggle>
+                  </div>
+                  <p class="text-xs text-gray-500"><ng-container i18n>Guests booked by a travel partner are not contacted.</ng-container></p>
+                </div>
+              }
             </mat-card-content>
           </mat-card>
 

@@ -1,16 +1,31 @@
 import { Component, inject, OnInit, signal, computed, ChangeDetectionStrategy } from '@angular/core';
-import { FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { AbstractControl, FormBuilder, FormGroup, ReactiveFormsModule, ValidationErrors } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { StoreService } from '../../../shared/services/store.service';
 import { StoreStore } from '../../../shared/stores/store.store';
 import { SubscriptionService } from '../../../shared/services/subscription.service';
+
+/** A Google review or Maps address. The server checks it again, more strictly, before saving and before sending a guest there. */
+export function googleReviewLink(control: AbstractControl): ValidationErrors | null {
+  const value = String(control.value ?? '').trim();
+  if (!value) return null;
+  const ok = /^https:\/\/(g\.page|maps\.app\.goo\.gl|goo\.gl\/maps|((www|search|maps)\.)?google\.(com|[a-z]{2}|com?\.[a-z]{2}))\/\S+$/i.test(value);
+  return ok ? null : { googleReviewLink: true };
+}
+
+/** Asking guests for reviews needs somewhere to send them. */
+function linkWhenAsking(group: AbstractControl): ValidationErrors | null {
+  const asking = group.get('guestFeedbackRequest')?.value;
+  return asking && !String(group.get('guestReviews.googleReviewLink')?.value ?? '').trim() ? { reviewLinkMissing: true } : null;
+}
 
 @Component({
   selector: 'app-notifications-settings',
@@ -22,6 +37,7 @@ import { SubscriptionService } from '../../../shared/services/subscription.servi
     MatIconModule,
     MatSlideToggleModule,
     MatFormFieldModule,
+    MatInputModule,
     MatSelectModule,
     MatProgressSpinnerModule,
   ],
@@ -66,6 +82,8 @@ export class NotificationsSettings implements OnInit {
   ngOnInit(): void {
     this.initializeForm();
     this.loadSettings();
+    // Opened directly or refreshed, no other page has loaded the store's modules yet, and the hotel section would stay hidden.
+    if (!this.activeModuleKeys().length) this.subscriptionService.getSubscriptionWithModules().subscribe({ error: () => undefined });
   }
 
   private initializeForm(): void {
@@ -81,7 +99,9 @@ export class NotificationsSettings implements OnInit {
       unpaidRoomOrdersAlert: [true],
       unpaidRoomOrdersEveHour: [17],
       unpaidRoomOrdersMorningHour: [8],
-    });
+      // Saved as hotelSettings.guestReviews, beside the notifications.
+      guestReviews: this.fb.group({ googleReviewLink: ['', googleReviewLink], email: [true], whatsapp: [true] }),
+    }, { validators: linkWhenAsking });
 
     this.emsNotificationSettingsForm = this.fb.group({
       // Tenant Notifications
@@ -117,6 +137,9 @@ export class NotificationsSettings implements OnInit {
     if (store?.hotelSettings?.notifications) {
       this.notificationSettingsForm.patchValue(store.hotelSettings.notifications);
     }
+    if (store?.hotelSettings?.guestReviews) {
+      this.notificationSettingsForm.patchValue({ guestReviews: store.hotelSettings.guestReviews });
+    }
     if (store?.emsSettings?.notifications) {
       this.emsNotificationSettingsForm.patchValue(store.emsSettings.notifications);
     }
@@ -127,12 +150,19 @@ export class NotificationsSettings implements OnInit {
   savePmsNotificationSettings(): void {
     const currentStore = this.storeStore.selectedStore();
     if (!currentStore) return;
+    if (this.notificationSettingsForm.invalid) {
+      this.notificationSettingsForm.markAllAsTouched();
+      this.snackBar.open($localize`Add a valid Google review link, or turn off review requests.`, $localize`Close`, { duration: 5000 });
+      return;
+    }
 
     this.saving.set(true);
+    const { guestReviews, ...notifications } = this.notificationSettingsForm.value;
     const payload = {
       hotelSettings: {
         ...currentStore.hotelSettings,
-        notifications: this.notificationSettingsForm.value,
+        notifications,
+        guestReviews: { ...guestReviews, googleReviewLink: String(guestReviews.googleReviewLink ?? '').trim() },
       },
     };
     this.persistStoreUpdate(currentStore._id, payload);

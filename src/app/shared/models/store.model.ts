@@ -216,6 +216,8 @@ export interface HotelSettings {
     unpaidRoomOrdersEveHour?: number;
     unpaidRoomOrdersMorningHour?: number;
   };
+  /** Asking guests for a Google review at check-out. `notifications.guestFeedbackRequest` is the on/off switch. */
+  guestReviews?: { googleReviewLink?: string; email?: boolean; whatsapp?: boolean };
 }
 
 export interface EmsNotifications {
