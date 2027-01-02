@@ -1,0 +1,1 @@
+import{c as z}from"./chunk-RykAvsdd.js";var n;z(()=>{n=[{path:``,loadComponent:()=>import(`./chunk-DcrfSvDT.js`).then(o=>o.LedgerComponent),children:[{path:``,loadComponent:()=>import(`./chunk-sfrspvaw.js`).then(o=>o.LedgerListComponent)}]}]})();export{n as LEDGER_ROUTES};
