@@ -168,6 +168,13 @@ export class NotificationsSettings implements OnInit {
     this.persistStoreUpdate(currentStore._id, payload);
   }
 
+  /** The WhatsApp button opens Google's own review page, which needs the hotel's place id in the link. Other Google links work by email. */
+  whatsappNeedsPlaceId(): boolean {
+    const reviews = this.notificationSettingsForm.get('guestReviews')!;
+    const link = String(reviews.value.googleReviewLink ?? '').trim();
+    return !!reviews.value.whatsapp && !!link && reviews.valid && !/\/local\/writereview\?(.*&)?placeid=[\w-]{10,}/.test(link);
+  }
+
   saveEmsNotificationSettings(): void {
     const currentStore = this.storeStore.selectedStore();
     if (!currentStore) return;

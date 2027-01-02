@@ -123,6 +123,9 @@
                     <p class="m-0 text-sm font-medium text-gray-700"><ng-container i18n>Send by WhatsApp</ng-container></p>
                     <mat-slide-toggle formControlName="whatsapp" color="primary" aria-label="Send by WhatsApp" i18n-aria-label></mat-slide-toggle>
                   </div>
+                  @if (whatsappNeedsPlaceId()) {
+                    <p class="text-xs text-amber-800" role="status" data-testid="place-id-note"><ng-container i18n>WhatsApp needs a link that contains placeid=. With this link, guests get the email only.</ng-container></p>
+                  }
                   <p class="text-xs text-gray-500"><ng-container i18n>Guests booked by a travel partner are not contacted.</ng-container></p>
                 </div>
               }
